@@ -1,1 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vista previa - ReMetroWallpapers</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000000;
+            overflow: hidden;
+            font-family: "Segoe UI", sans-serif;
+        }
+        .wallpaper-stage {
+            width: 100vw;
+            height: calc(100vh - 88px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #fullWallpaper {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .metro-appbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100vw;
+            height: 88px;
+            background-color: #7f7f7f;
+            display: flex;
+            align-items: center;
+            padding: 0 40px;
+            gap: 28px;
+            box-sizing: border-box;
+        }
+        .appbar-cmd {
+            background: none;
+            border: none;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 10pt;
+        }
+        .circle-icon {
+            width: 42px;
+            height: 42px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 4px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .appbar-cmd:hover .circle-icon {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="wallpaper-stage">
+        <img id="fullWallpaper" src="" alt="Wallpaper" />
+    </div>
+
+    <div class="metro-appbar">
+        <button class="appbar-cmd" id="btnBack">
+            <div class="circle-icon">&#8592;</div>
+            <span>Volver</span>
+        </button>
+        <button class="appbar-cmd" id="btnDownload">
+            <div class="circle-icon">&#8595;</div>
+            <span id="lblDownload">Descargar</span>
+        </button>
+    </div>
+
+    <script>
+        var params = new URLSearchParams(window.location.search);
+        var wpId = params.get("id");
+        var currentWp = null;
+
+        document.getElementById("btnBack").addEventListener("click", function () {
+            window.location.href = "index.html";
+        });
+
+        fetch("./api/v1/wallpapers.json")
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+                currentWp = data.find(function (item) { return item.id === wpId; });
+                if (currentWp) {
+                    document.getElementById("fullWallpaper").src = currentWp.url;
+                }
+            });
+
+        document.getElementById("btnDownload").addEventListener("click", function () {
+            if (!currentWp) return;
+            var lbl = document.getElementById("lblDownload");
+            lbl.textContent = "Bajando...";
+
+            fetch(currentWp.url)
+                .then(function (res) { return res.blob(); })
+                .then(function (blob) {
+                    var link = document.createElement("a");
+                    link.href = URL.createObjectURL(blob);
+                    link.download = currentWp.nombre;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    lbl.textContent = "Descargar";
+                })
+                .catch(function () {
+                    window.open(currentWp.url, "_blank");
+                    lbl.textContent = "Descargar";
+                });
+        });
+    </script>
+</body>
+</html>
 
